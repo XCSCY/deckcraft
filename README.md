@@ -9,11 +9,16 @@
 
 ![DeckCraft 界面](docs/screenshot.png)
 
+## 交付信息
+
+- **GitHub 仓库**：https://github.com/XCSCY/deckcraft
+- **Anna staging**：DeckCraft，`@xcsc/deckcraft`（app_id 331）
+- **版本**：`0.1.0`，已提交审核；管理员通过后执行 `anna-app apps release 0.1.0` 上线
+- **商店 logo**：`docs/logo.png`（256×256，可在 Developer Console 的 Listing 页上传）
+
 ## 在 Anna 里使用
 
-安装 DeckCraft 后，在对话里 `#DeckCraft` 并描述需求。Anna 会打开 App 窗口并带入 `topic / audience / slideCount / tone / outline / theme / language`。确认主题后点「生成演示」。
-
-> 应用名称 / slug 以最终在 Anna staging 平台发布的信息为准。
+安装 `@xcsc/deckcraft` 后，在对话里 `#DeckCraft` 并描述需求。Anna 会打开 App 窗口并带入 `topic / audience / slideCount / tone / outline / theme / language`。确认主题后点「生成演示」。
 
 ## 产品判断
 
@@ -101,11 +106,11 @@ npm run sample           # 生成 out/sample.pptx
 ## 发布
 
 ```bash
-anna-app account set-handle <handle>
+anna-app account set-handle xcsc
 anna-app apps push                 # 工作草稿（含 bundle）
-anna-app apps publish              # 冻结不可变版本
-anna-app apps submit-review        # 提交审核
-anna-app apps release <version>    # 审核通过后上线
+anna-app apps cut 0.1.0            # 冻结不可变版本
+anna-app apps submit-review        # 提交审核（人工）
+anna-app apps release 0.1.0        # 审核通过后上线
 ```
 
 ## 边界与取舍
