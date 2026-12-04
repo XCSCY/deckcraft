@@ -51,6 +51,9 @@ try {
     () => document.querySelector(".stage-inner .slide-title")?.textContent === "测试标题",
   );
 
+  await page.click('[data-act="add"]');
+  await page.waitForFunction(() => document.querySelectorAll(".thumb").length === 9);
+
   await page.click("#exportBtn");
   await page.waitForFunction(
     () => document.getElementById("toast")?.textContent.includes("下载"),

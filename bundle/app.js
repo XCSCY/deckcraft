@@ -567,6 +567,20 @@ function act(action) {
   } else if (action === "down" && i < slides.length - 1) {
     [slides[i + 1], slides[i]] = [slides[i], slides[i + 1]];
     state.selected = i + 1;
+  } else if (action === "add") {
+    slides.splice(i + 1, 0, {
+      type: "bullets",
+      title: "新的一页",
+      subtitle: "",
+      bullets: [],
+      left: null,
+      right: null,
+      stat: null,
+      quote: "",
+      cite: "",
+      notes: "",
+    });
+    state.selected = i + 1;
   } else if (action === "dup") {
     const copy = JSON.parse(JSON.stringify(slides[i]));
     slides.splice(i + 1, 0, copy);
