@@ -1,4 +1,5 @@
 {
+  "slug": "deckcraft",
   "name": "DeckCraft",
   "tagline": "一句话生成可编辑、可导出 PPTX 的演示文稿",
   "description": "DeckCraft 是一个 AI 演示工坊。告诉它主题、受众和语气，它会生成一套结构完整、版式统一的幻灯片；你可以直接改标题、要点和备注，调整页序，最后一键导出标准 .pptx 文件。所有生成都在 Anna 的对话窗口里完成，无需安装任何插件。",

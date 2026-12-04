@@ -8,7 +8,8 @@
     "vendor": "node scripts/vendor.mjs",
     "sample": "node scripts/sample-pptx.mjs",
     "fixture": "node scripts/make-fixture.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "e2e": "node scripts/real-e2e.mjs"
   },
   "keywords": [],
   "author": "",
