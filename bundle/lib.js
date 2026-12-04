@@ -263,6 +263,14 @@ function toList(value) {
   return value;
 }
 
+export function sectionOrdinal(slides, index) {
+  let count = 0;
+  for (let i = 0; i <= index && i < slides.length; i++) {
+    if (slides[i].type === "section") count++;
+  }
+  return Math.max(1, count);
+}
+
 export function makeFilename(deck) {
   const base = str(deck?.title, 40)
     .replace(/[\\/:*?"<>|\r\n\t]+/g, " ")

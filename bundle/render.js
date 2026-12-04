@@ -1,6 +1,6 @@
 // Renders a normalized slide as DOM. All text goes through textContent —
 // model output is never interpreted as HTML.
-import { THEMES } from "./lib.js";
+import { THEMES, sectionOrdinal } from "./lib.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -16,7 +16,7 @@ export function renderSlide(deck, slide, index) {
   el.style.setProperty("--s-accent2", theme.accent2);
 
   const body = BODIES[slide.type] || BODIES.bullets;
-  body(el, slide, index);
+  body(el, slide, index, deck);
 
   const density = textDensity(slide);
   if (density === "dense") el.classList.add("dense");
@@ -59,8 +59,8 @@ const BODIES = {
     el.append(inner);
   },
 
-  section(el, slide, index) {
-    el.append(h("div", "section-num", pad(index + 1)));
+  section(el, slide, index, deck) {
+    el.append(h("div", "section-num", pad(sectionOrdinal(deck.slides, index))));
     const body = h("div", "section-body");
     body.append(h("div", "accent-bar"));
     body.append(h("h2", "slide-title", slide.title));

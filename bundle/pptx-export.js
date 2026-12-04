@@ -1,6 +1,6 @@
 // Build a real .pptx from a normalized deck. The PptxGenJS constructor is
 // injected so the same code runs in the browser and in Node tests.
-import { THEMES } from "./lib.js";
+import { THEMES, sectionOrdinal } from "./lib.js";
 
 export const PPTX_MIME =
   "application/vnd.openxmlformats-officedocument.presentationml.presentation";
@@ -25,7 +25,7 @@ export function buildPptx(deck, PptxGenJS) {
   deck.slides.forEach((slide, i) => {
     const s = pptx.addSlide();
     s.background = { color: t.bg };
-    const ctx = { pptx, s, t, slide, i, total };
+    const ctx = { pptx, s, t, slide, i, total, sectionNo: sectionOrdinal(deck.slides, i) };
     const render = LAYOUTS[slide.type] || LAYOUTS.bullets;
     render(ctx);
     footer(ctx);
@@ -127,8 +127,8 @@ const LAYOUTS = {
   },
 
   section(ctx) {
-    const { s, t, slide, i } = ctx;
-    text(ctx, pad(i + 1), {
+    const { s, t, slide, sectionNo } = ctx;
+    text(ctx, pad(sectionNo), {
       x: M,
       y: 0.55,
       w: 4,
