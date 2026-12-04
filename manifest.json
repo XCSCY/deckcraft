@@ -1,0 +1,26 @@
+{
+  "schema": 4,
+  "tags": ["presentation", "slides", "pptx", "ai", "productivity"],
+  "system_prompt_addendum": "当用户要做 PPT、演示文稿、slides、路演或汇报材料时，你必须调用 open_app_view 打开本应用（view 用 main），并传入 payload：{topic, audience?, slideCount?, tone?, outline?, theme?, language?}。\n- topic：一句话主题。用户只给了零散素材时，先概括成明确主题。\n- audience：从对话里能判断就填，否则省略。\n- slideCount：用户指定页数就填数字，否则填 8。\n- tone：专业 / 轻松 / 热情 / 学术，四选一。\n- outline：用户给了大纲就原样传入，保留换行。\n- theme：aurora / paper / forest / sunset，按内容气质选，拿不准用 aurora。\n- language：用户说中文填 zh，说英文填 en。\n\n打开窗口后，只告诉用户「已打开 DeckCraft，确认主题后点『生成演示』，生成后可以直接改文字并导出 PPTX」。不要自己写出整套幻灯片，也不要声称已经生成——生成和导出都在 App 里完成。\n如果窗口已经打开、用户又提出修改要求，调用 update_app_view，payload 用 {action:\"edit\", instruction:\"用户要求原文\"}。\n用户询问能否导出时，回答可以导出 .pptx。",
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "DeckCraft · AI 演示工坊",
+        "default": true,
+        "min_size": { "w": 760, "h": 520 },
+        "default_size": { "w": 1080, "h": 720 },
+        "max_size": { "w": 1600, "h": 1000 },
+        "single_instance": true,
+        "summary_template": "PPT：{topic}"
+      }
+    ],
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  }
+}

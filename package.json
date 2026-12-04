@@ -1,0 +1,22 @@
+{
+  "name": "anna-deckcraft",
+  "version": "1.0.0",
+  "description": "Scaffolded by `anna-app init`. Next steps:",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/lib.test.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "sample": "node scripts/sample-pptx.mjs",
+    "fixture": "node scripts/make-fixture.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "devDependencies": {
+    "pptxgenjs": "^4.0.1",
+    "puppeteer-core": "^23.11.1"
+  }
+}

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeckCraft · AI 演示工坊</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="18" height="18" fill="none">
+              <path d="M16 3l2.6 8.4L27 14l-8.4 2.6L16 25l-2.6-8.4L5 14l8.4-2.6L16 3z" fill="url(#g)" />
+              <defs>
+                <linearGradient id="g" x1="5" y1="3" x2="27" y2="25">
+                  <stop stop-color="#FFB27A" />
+                  <stop offset="1" stop-color="#C7A6FF" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <strong>DeckCraft</strong>
+            <span>AI 演示工坊</span>
+          </div>
+        </div>
+
+        <div class="project-name" id="projectName">未命名演示</div>
+
+        <div class="top-actions">
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+          <button class="btn ghost" id="newBtn" type="button">新建</button>
+          <button class="btn primary" id="exportBtn" type="button" disabled>导出 PPTX</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <section class="composer">
+            <div class="field">
+              <label for="topic">主题</label>
+              <textarea
+                id="topic"
+                rows="3"
+                maxlength="400"
+                placeholder="例如：给产品团队讲 2026 年 AI Agent 的趋势与落地路径"
+              ></textarea>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label for="audience">受众（可选）</label>
+                <input id="audience" maxlength="120" placeholder="例如：产品与工程团队" />
+              </div>
+              <div class="field">
+                <label for="slideCount">页数</label>
+                <select id="slideCount"></select>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label for="tone">语气</label>
+                <select id="tone"></select>
+              </div>
+              <div class="field">
+                <label for="theme">配色</label>
+                <select id="theme"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="outline">大纲（可选）</label>
+              <textarea id="outline" rows="2" maxlength="2000" placeholder="一行一个章节，会按顺序覆盖"></textarea>
+            </div>
+
+            <button class="btn primary wide" id="generateBtn" type="button">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="generateLabel">✨ 生成演示</span>
+            </button>
+            <p class="hint">生成会消耗一次 AI 额度；之后改字、增删页不再消耗。</p>
+          </section>
+
+          <section class="slides-panel">
+            <div class="panel-head">
+              <span>幻灯片</span>
+              <span class="muted" id="slideCountLabel"></span>
+            </div>
+            <ol class="slide-list" id="slideList"></ol>
+          </section>
+        </aside>
+
+        <main class="main">
+          <div class="error-banner" id="errorBanner" role="alert" hidden>
+            <div class="error-copy">
+              <strong>出错了</strong>
+              <span id="errorText"></span>
+              <div class="error-extra" id="errorExtra"></div>
+            </div>
+            <button class="icon-btn" id="errorClose" type="button" aria-label="关闭错误提示">×</button>
+          </div>
+
+          <div class="stage" id="stage">
+            <div class="empty" id="emptyState">
+              <div class="empty-orb" aria-hidden="true">✦</div>
+              <h1>一句话，生成一套能讲的 PPT</h1>
+              <p>写主题、选受众和语气，DeckCraft 会给出结构完整的演示。生成后可逐页改字，再导出 .pptx。</p>
+              <div class="empty-actions">
+                <button class="btn ghost" id="demoBtn" type="button">载入示例</button>
+                <button class="btn primary" id="focusTopicBtn" type="button">开始写主题</button>
+              </div>
+            </div>
+
+            <div class="stage-viewport" id="stageViewport" hidden>
+              <div class="stage-fit" id="stageFit">
+                <div class="stage-inner" id="stageInner"></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="editor" id="editor" aria-label="编辑当前页" hidden>
+            <div class="editor-head">
+              <div class="editor-title">
+                <span class="badge" id="editorIndex"></span>
+                <span class="muted" id="editorType"></span>
+              </div>
+              <div class="editor-tools">
+                <button class="icon-btn" data-act="up" type="button" title="上移" aria-label="上移">↑</button>
+                <button class="icon-btn" data-act="down" type="button" title="下移" aria-label="下移">↓</button>
+                <button class="icon-btn" data-act="dup" type="button" title="复制" aria-label="复制">⧉</button>
+                <button class="icon-btn danger" data-act="del" type="button" title="删除" aria-label="删除">✕</button>
+              </div>
+            </div>
+
+            <div class="editor-grid">
+              <div class="field" data-show="cover section bullets twoCol stat closing">
+                <label for="edTitle">标题</label>
+                <input id="edTitle" maxlength="40" />
+              </div>
+              <div class="field" data-show="cover section bullets twoCol closing">
+                <label for="edSubtitle">副标题</label>
+                <input id="edSubtitle" maxlength="80" />
+              </div>
+
+              <div class="field span2" data-show="bullets stat">
+                <label for="edBullets">要点（一行一条）</label>
+                <textarea id="edBullets" rows="3"></textarea>
+              </div>
+
+              <div class="field span2" data-show="twoCol">
+                <label for="edLeftHeading">左栏</label>
+                <input id="edLeftHeading" maxlength="30" placeholder="小标题" />
+                <textarea id="edLeftBullets" rows="2" placeholder="要点，一行一条"></textarea>
+              </div>
+
+              <div class="field span2" data-show="twoCol">
+                <label for="edRightHeading">右栏</label>
+                <input id="edRightHeading" maxlength="30" placeholder="小标题" />
+                <textarea id="edRightBullets" rows="2" placeholder="要点，一行一条"></textarea>
+              </div>
+
+              <div class="field" data-show="stat">
+                <label for="edStatValue">数字</label>
+                <input id="edStatValue" maxlength="16" />
+              </div>
+              <div class="field" data-show="stat">
+                <label for="edStatLabel">指标说明</label>
+                <input id="edStatLabel" maxlength="40" />
+              </div>
+
+              <div class="field span2" data-show="quote">
+                <label for="edQuote">引语</label>
+                <textarea id="edQuote" rows="2"></textarea>
+              </div>
+              <div class="field" data-show="quote">
+                <label for="edCite">出处</label>
+                <input id="edCite" maxlength="40" />
+              </div>
+
+              <div class="field span2">
+                <label for="edNotes">演讲者备注</label>
+                <textarea id="edNotes" rows="2" placeholder="写给自己怎么讲这页"></textarea>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./vendor/pptxgen.bundle.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
