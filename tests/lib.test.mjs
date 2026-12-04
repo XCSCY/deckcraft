@@ -50,6 +50,32 @@ test("normalizeDeck unwraps a nested deck object", () => {
   assert.equal(deck.title, "内层");
 });
 
+test("normalizeDeck accepts common model aliases", () => {
+  const deck = normalizeDeck({
+    title: "别名",
+    theme: "PAPER",
+    slides: [
+      { layout: "two-column", title: "两栏", left: { title: "A", points: ["x"] }, right: { heading: "B", items: ["y"] } },
+      { type: "stats", title: "数", stat: "3x" },
+      { type: "end", title: "完" },
+    ],
+  });
+  assert.equal(deck.theme, "paper");
+  assert.equal(deck.slides[0].type, "twoCol");
+  assert.deepEqual(deck.slides[0].left.bullets, ["x"]);
+  assert.deepEqual(deck.slides[0].right.bullets, ["y"]);
+  assert.equal(deck.slides[1].type, "stat");
+  assert.equal(deck.slides[1].stat.value, "3x");
+  assert.equal(deck.slides[2].type, "closing");
+});
+
+test("normalizeDeck turns a newline string into bullets", () => {
+  const deck = normalizeDeck({
+    slides: [{ type: "bullets", title: "B", bullets: "- 一\n- 二\n\n三" }],
+  });
+  assert.deepEqual(deck.slides[0].bullets, ["一", "二", "三"]);
+});
+
 test("buildMessages clamps and includes user constraints", () => {
   const req = buildMessages({ topic: "AI 趋势", slideCount: 99, tone: "专业", audience: "产品团队" });
   assert.equal(req.maxTokens, 4096);

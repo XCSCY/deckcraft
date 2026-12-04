@@ -43,6 +43,28 @@ export const THEME_IDS = Object.keys(THEMES);
 export const TONES = ["专业", "轻松", "热情", "学术"];
 export const SLIDE_TYPES = ["cover", "section", "bullets", "twoCol", "stat", "quote", "closing"];
 
+// Models do not always emit our exact enum. Map the common spellings instead
+// of rejecting a usable deck.
+const TYPE_ALIASES = {
+  "two-column": "twoCol",
+  twocol: "twoCol",
+  columns: "twoCol",
+  comparison: "twoCol",
+  stats: "stat",
+  "big-number": "stat",
+  metric: "stat",
+  agenda: "bullets",
+  points: "bullets",
+  content: "bullets",
+  summary: "bullets",
+  end: "closing",
+  ending: "closing",
+  thanks: "closing",
+  outro: "closing",
+  intro: "section",
+  divider: "section",
+};
+
 const SYSTEM_PROMPT = `你是一位顶级演示文稿设计顾问，擅长把任何主题拆成叙事清晰、每页只讲一件事的幻灯片。
 
 输出要求：
@@ -130,8 +152,9 @@ export function normalizeDeck(raw, opts = {}) {
   let src = raw && typeof raw === "object" ? raw : {};
   if (!Array.isArray(src.slides) && src.deck && typeof src.deck === "object") src = src.deck;
 
-  const theme = THEME_IDS.includes(src.theme)
-    ? src.theme
+  const themeRaw = typeof src.theme === "string" ? src.theme.toLowerCase() : "";
+  const theme = THEME_IDS.includes(themeRaw)
+    ? themeRaw
     : THEME_IDS.includes(opts.theme)
       ? opts.theme
       : "aurora";
@@ -164,14 +187,18 @@ export function normalizeDeck(raw, opts = {}) {
 function normalizeSlide(s, index, total, deckTitle) {
   if (!s || typeof s !== "object") return null;
 
-  const bullets = strArray(s.bullets, 6, 120);
+  const bullets = strArray(toList(s.bullets ?? s.points ?? s.items ?? s.content), 6, 120);
   const left = normalizeColumn(s.left ?? s.columns?.[0]);
   const right = normalizeColumn(s.right ?? s.columns?.[1]);
   const stat = normalizeStat(s.stat);
   const quote = str(s.quote, 200);
   const cite = str(s.cite, 40);
 
-  let type = SLIDE_TYPES.includes(s.type) ? s.type : inferType({ bullets, left, right, stat, quote, index, total });
+  const rawType = s.type ?? s.layout;
+  const alias = TYPE_ALIASES[String(rawType || "").toLowerCase()];
+  let type = SLIDE_TYPES.includes(rawType)
+    ? rawType
+    : alias || inferType({ bullets, left, right, stat, quote, index, total });
   if (type === "twoCol" && !left && !right) type = bullets.length ? "bullets" : "section";
   if (type === "stat" && !stat) type = bullets.length ? "bullets" : "section";
 
@@ -207,18 +234,33 @@ function inferType({ bullets, left, right, stat, quote, index, total }) {
 
 function normalizeColumn(col) {
   if (!col || typeof col !== "object") return null;
-  const bullets = strArray(col.bullets, 5, 110);
+  const bullets = strArray(toList(col.bullets ?? col.points ?? col.items), 5, 110);
   const heading = str(col.heading ?? col.title, 30);
   if (!bullets.length && !heading) return null;
   return { heading, bullets };
 }
 
 function normalizeStat(stat) {
+  if (typeof stat === "string" || typeof stat === "number") {
+    const value = str(String(stat), 16);
+    return value ? { value, label: "" } : null;
+  }
   if (!stat || typeof stat !== "object") return null;
-  const value = str(stat.value, 16);
-  const label = str(stat.label ?? stat.caption, 40);
+  const value = str(stat.value ?? stat.number ?? stat.figure, 16);
+  const label = str(stat.label ?? stat.caption ?? stat.description, 40);
   if (!value && !label) return null;
   return { value, label };
+}
+
+function toList(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    return value
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^\s*[-*•·]\s*/, "").trim())
+      .filter(Boolean);
+  }
+  return value;
 }
 
 export function makeFilename(deck) {

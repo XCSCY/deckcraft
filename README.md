@@ -7,6 +7,8 @@
 - **真·PPTX**：浏览器端用 PptxGenJS 生成 16:9 的 `.pptx`，包含备注页；通过 Anna 的 `files.*` 保存并由宿主触发下载。
 - **额度友好**：每次生成只调用一次 `llm.complete`，不生成图片、不做多轮 Agent；改字、换配色、导出都不再消耗 AI 额度。
 
+![DeckCraft 界面](docs/screenshot.png)
+
 ## 在 Anna 里使用
 
 安装 DeckCraft 后，在对话里 `#DeckCraft` 并描述需求。Anna 会打开 App 窗口并带入 `topic / audience / slideCount / tone / outline / theme / language`。确认主题后点「生成演示」。
@@ -89,11 +91,12 @@ anna-app dev --llm real
 ## 测试
 
 ```bash
-npm test                 # 解析器 / 规范化 / 提示词 / 文件名的单测
+npm test                 # 解析器 / 规范化 / 提示词 / 文件名的单测（9 条）
+npm run smoke            # 无头 Edge：生成 → 改标题 → 导出，失败即报 JS 错误
 npm run sample           # 生成 out/sample.pptx
 ```
 
-生成的 PPTX 已校验：8 页、8 条备注、16:9、中文文本、页脚均在包内。界面用无头浏览器逐页截图核对过布局。
+生成的 PPTX 已校验：8 页、8 条备注、16:9、中文文本、页脚均在包内，全部 48 个 OOXML 部件可解析。界面用无头浏览器逐页截图核对过布局（含浅色 UI 与窄窗口）。
 
 ## 发布
 
